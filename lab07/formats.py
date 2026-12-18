@@ -15,8 +15,8 @@ def _cast_value(raw: str):
     if re.fullmatch(r"-?\d+", raw):
         return int(raw)
 
-    if re.fullmatch(r"-?\d+\.\d+", raw):
-        return float(raw)
+    if re.fullmatch(r"-?\d+[.,]\d+", raw):
+        return float(raw.replace(",", "."))
 
     return raw
 
