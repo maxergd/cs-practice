@@ -14,11 +14,12 @@ def _cast_value(raw: str):
         pass
 
     try:
-        return float(raw.replace(",", "."))
+        return float(raw)
     except ValueError:
         pass
 
     return raw
+
 
 
 def csv_to_records(text: str) -> list[dict]:
