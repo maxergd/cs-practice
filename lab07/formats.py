@@ -3,6 +3,8 @@ import json
 
 import math
 
+import re
+
 def _cast_value(raw: str):
     low = raw.lower()
     if low in ("true", "yes"):
@@ -10,21 +12,13 @@ def _cast_value(raw: str):
     if low in ("false", "no"):
         return False
 
-    if "_" not in raw:
-        try:
-            return int(raw)
-        except ValueError:
-            pass
+    if re.fullmatch(r"-?\d+", raw):
+        return int(raw)
 
-        try:
-            val = float(raw)
-            if math.isfinite(val):
-                return val
-        except ValueError:
-            pass
+    if re.fullmatch(r"-?\d+\.\d+", raw):
+        return float(raw)
 
     return raw
-
 
 
 
@@ -40,6 +34,8 @@ def csv_to_records(text: str) -> list[dict]:
         records.append(dict(zip(headers, values)))
     return records
 
+
+
 def parse_settings(lines: list[str]) -> dict:
     result = {}
     current_list_key = None
@@ -49,7 +45,7 @@ def parse_settings(lines: list[str]) -> dict:
         if not clean:
             continue
 
-        if clean.startswith("-") and current_list_key is not None:
+        if (clean.startswith("- ") or clean == "-") and current_list_key is not None:
             item = clean[1:].strip()
             result[current_list_key].append(_cast_value(item))
         elif ":" in clean:
@@ -64,6 +60,7 @@ def parse_settings(lines: list[str]) -> dict:
                 current_list_key = None
 
     return result
+
 
 
 def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
