@@ -1,6 +1,8 @@
 import json
 
 
+import math
+
 def _cast_value(raw: str):
     low = raw.lower()
     if low in ("true", "yes"):
@@ -8,17 +10,21 @@ def _cast_value(raw: str):
     if low in ("false", "no"):
         return False
 
-    try:
-        return int(raw)
-    except ValueError:
-        pass
+    if "_" not in raw:
+        try:
+            return int(raw)
+        except ValueError:
+            pass
 
-    try:
-        return float(raw)
-    except ValueError:
-        pass
+        try:
+            val = float(raw)
+            if math.isfinite(val):
+                return val
+        except ValueError:
+            pass
 
     return raw
+
 
 
 
